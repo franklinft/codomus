@@ -1,0 +1,12 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  flyway:
+    enabled: false
+  datasource:
+    url: jdbc:postgresql://localhost:5432/condomus
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver

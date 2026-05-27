@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CopilotDiffPersistence">
+    <option name="pendingDiffs">
+      <map>
+        <entry key="/AccountRequestCommand (snapshot).kt">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="/AccountRequestCommand (snapshot).kt" />
+              <option name="originalContent" value="package br.com.condomus.core.domain.entities.account&#10;import jakarta.validation.constraints.NotBlank&#10;&#10;data class AccountRequestCommand(&#10;    @field:NotBlank(message = &quot;The plan name must not be null, empty or contain only spaces&quot;)&#10;    val name: String,&#10;    @field:NotBlank(message = &quot;The plan status must not be null, empty or contain only spaces&quot;)&#10;    val status: AccountStatus&#10;) {&#10;&#10;}&#10;" />
+              <option name="updatedContent" value="package br.com.condomus.core.domain.entities.account&#10;import jakarta.validation.constraints.NotBlank&#10;import jakarta.validation.constraints.NotNull&#10;&#10;data class AccountRequestCommand(&#10;    @field:NotBlank(message = &quot;The plan name must not be null, empty or contain only spaces&quot;)&#10;    val name: String,&#10;    @field:NotNull(message = &quot;The status must not be null&quot;)&#10;    val status: AccountStatus&#10;) {&#10;&#10;}&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>
