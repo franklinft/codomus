@@ -2,7 +2,6 @@ package br.com.condomus.core.adapters.inbound.rest.v1
 
 import br.com.condomus.core.adapters.inbound.dtos.v1.account.AccountReply
 import br.com.condomus.core.adapters.inbound.dtos.v1.account.StandardReply
-import br.com.condomus.core.domain.entities.account.AccountModel
 import br.com.condomus.core.domain.entities.account.AccountRequestCommand
 import br.com.condomus.core.domain.ports.input.AccountUseCase
 import jakarta.validation.Valid
@@ -23,7 +22,7 @@ class AccountController(
     fun getAccounts(
         @RequestHeader("correlationId", required = true) correlationId: String,
         @RequestHeader("flowId", required = true) flowId: String,
-        @RequestHeader("channelId", required = true) channelId: String
+        @RequestHeader("channelId", required = true) channelId: String,
     ): ResponseEntity<StandardReply<List<AccountReply>>> {
         logger.info("Received request to get accounts - correlationId: {}, flowId: {}, channelId: {}", correlationId, flowId, channelId)
         val accounts = accountUseCase.getAccountList(
