@@ -10,8 +10,7 @@ import java.nio.charset.StandardCharsets
 import java.util.Date
 
 @Component
-class JwtTokenService(
-
+class JwtTokenImpl(
     @Value("\${jwt.secret}")
     private val secret: String
 
@@ -32,5 +31,24 @@ class JwtTokenService(
             )
             .signWith(key)
             .compact()
+    }
+
+    override fun validate(token: String): Boolean {
+        return try {
+
+            val key = Keys.hmacShaKeyFor(
+                secret.toByteArray(StandardCharsets.UTF_8)
+            )
+
+            Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+
+            true
+
+        } catch (e: Exception) {
+            false
+        }
     }
 }

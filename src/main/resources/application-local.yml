@@ -16,6 +16,7 @@ logging:
   level:
     org.hibernate.SQL: DEBUG
     org.hibernate.orm.jdbc.bind: TRACE
+    org.springframework.security: DEBUG
 
 jwt:
   secret: minha-chave-super-secreta-com-pelo-menos-32-caracteres
