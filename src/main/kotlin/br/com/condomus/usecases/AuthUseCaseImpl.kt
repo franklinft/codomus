@@ -1,10 +1,14 @@
 package br.com.condomus.usecases
 
+import br.com.condomus.core.adapters.inbound.dtos.v1.auth.AuthReply
 import br.com.condomus.core.adapters.outbound.postgres.repository.user.UserRepository
 import br.com.condomus.core.domain.entities.account.UserModel
+import br.com.condomus.core.domain.ports.input.AuthRequestCommand
 import br.com.condomus.core.domain.ports.input.AuthUseCase
 import br.com.condomus.core.domain.ports.output.JwtTokenUseCase
 import org.slf4j.LoggerFactory
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Service
 
 @Service
@@ -16,26 +20,23 @@ class AuthUseCaseImpl(
     private val logger = LoggerFactory.getLogger(AuthUseCaseImpl::class.java)
 
     override fun login(
-        email: String,
-        correlationId: String,
-        flowId: String
-    ): UserModel {
-        val users = userRepository.findAll()
+        loginRequestCommand: AuthRequestCommand
+    ): AuthReply {
 
-        logger.info("Quantidade de usuários: {}", users.size)
-        logger.info("Usuários encontrados: {}", users)
+        val user = userRepository.findByEmail(
+            loginRequestCommand.email
+        ) ?: throw RuntimeException("Usuário ou senha inválidos")
 
-        logger.info("Buscando usuário pelo email: {}", email)
-
-        val user = userRepository.findByEmail(email)
-
-        logger.info("Resultado retornado pelo repository: {}", user)
+        // Validar senha aqui
+        // if (!passwordEncoder.matches(loginRequestCommand.password, user.password)) {
+        //     throw RuntimeException("Usuário ou senha inválidos")
+        // }
 
         val token = jwtTokenUseCase.generate(user)
-        logger.info("Token: {}", token)
 
-
-        return user
-            ?: throw RuntimeException("Usuário ou senha inválidos")
+        return AuthReply(
+            accessToken = token,
+            expiresIn = 86400
+        )
     }
 }

@@ -51,4 +51,18 @@ class JwtTokenImpl(
             false
         }
     }
+
+    override fun extractSubject(token: String): String {
+
+        val key = Keys.hmacShaKeyFor(
+            secret.toByteArray(StandardCharsets.UTF_8)
+        )
+
+        return Jwts.parser()
+            .verifyWith(key)
+            .build()
+            .parseSignedClaims(token)
+            .payload
+            .subject
+    }
 }

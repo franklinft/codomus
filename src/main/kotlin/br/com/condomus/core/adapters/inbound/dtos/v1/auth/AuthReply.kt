@@ -1,0 +1,6 @@
+package br.com.condomus.core.adapters.inbound.dtos.v1.auth
+
+data class AuthReply(
+    val accessToken: String,
+    val expiresIn: Long
+)
