@@ -2,9 +2,9 @@ package br.com.condomus.usecases
 
 import br.com.condomus.core.adapters.outbound.postgres.repository.AccountRepository
 import br.com.condomus.core.domain.entities.account.AccountModel
-import br.com.condomus.core.domain.entities.account.AccountRequestCommand
+import br.com.condomus.core.domain.ports.input.account.AccountRequestCommand
 import br.com.condomus.core.domain.entities.account.AccountStatus
-import br.com.condomus.core.domain.ports.input.AccountUseCase
+import br.com.condomus.core.domain.ports.input.account.AccountUseCase
 import org.springframework.stereotype.Service
 
 @Service
@@ -17,13 +17,13 @@ class CreateAccountUseCaseImpl(
         channelId: String,
         correlationId: String,
         flowId: String
-        ) {
+        ): AccountModel {
 
         val account = AccountModel(
             name = requestCommand.name,
             status = AccountStatus.fromString(requestCommand.status.toString())
         )
-        accountRepository.save(account)
+        return accountRepository.save(account)
     }
 
     override fun getAccountList(

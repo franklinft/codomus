@@ -1,0 +1,11 @@
+package br.com.condomus.core.domain.entities.resident
+
+
+data class ResidentModel(
+    val id: String? = null,
+    val tenantId: String,
+    val name: String,
+    val apartment: String,
+    val address: String,
+    val block: String? = null
+)

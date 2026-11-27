@@ -2,8 +2,8 @@ package br.com.condomus.core.adapters.inbound.rest.v1
 
 import br.com.condomus.core.adapters.inbound.dtos.v1.account.AccountReply
 import br.com.condomus.core.adapters.inbound.dtos.v1.account.StandardReply
-import br.com.condomus.core.domain.entities.account.AccountRequestCommand
-import br.com.condomus.core.domain.ports.input.AccountUseCase
+import br.com.condomus.core.domain.ports.input.account.AccountRequestCommand
+import br.com.condomus.core.domain.ports.input.account.AccountUseCase
 import jakarta.validation.Valid
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
@@ -27,8 +27,8 @@ class AccountController(
         logger.info("Received request to get accounts - correlationId: {}, flowId: {}, channelId: {}", correlationId, flowId, channelId)
         val accounts = accountUseCase.getAccountList(
             channelId = channelId,
-            correlationId = correlationId,
-            flowId = flowId
+            correlationId = correlationId.toString(),
+            flowId = flowId.toString()
         )
         val replies = accounts.map { AccountReply.fromModel(it) }
 
@@ -47,8 +47,8 @@ class AccountController(
         accountUseCase.createAccount(
             requestCommand = requestCommand,
             channelId = channelId,
-            flowId = flowId,
-            correlationId = correlationId
+            flowId = flowId.toString(),
+            correlationId = correlationId.toString()
         )
 
         return ResponseEntity.status(HttpStatus.CREATED).body(StandardReply())

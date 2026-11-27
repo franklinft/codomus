@@ -4,5 +4,8 @@ import br.com.condomus.core.domain.entities.account.UserModel
 
 interface UserRepository {
     fun findByEmail(email: String): UserModel
+    fun findByPersonIdAndAccountId(personId: String, accountId: Long): UserModel?
+    fun findAllByTenantId(tenantId: String): List<UserModel>
     fun findAll(): List<UserModel>
+    fun save(user: UserModel): UserModel
 }

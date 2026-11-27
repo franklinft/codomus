@@ -2,18 +2,19 @@ package br.com.condomus.core.adapters.outbound.postgres.entity
 
 import jakarta.persistence.*
 import java.time.LocalDateTime
-import java.util.UUID
 
 @Entity
 @Table(name = "users")
 data class UserEntity(
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    val id: UUID? = null,
+    val id: String? = null,
 
     @Column(name = "tenant_id", nullable = false)
-    val tenantId: UUID? = null,
+    val tenantId: String? = null,
+
+    @Column(name = "account_id")
+    val accountId: Long? = null,
 
     @Column(nullable = false, length = 150)
     val name: String = "",
@@ -23,6 +24,19 @@ data class UserEntity(
 
     @Column(name = "password_hash", nullable = false, length = 255)
     val passwordHash: String = "",
+
+    @Column(nullable = false, length = 50, columnDefinition = "varchar(50) default 'RESIDENT'")
+    val role: String = "RESIDENT",
+
+    @Enumerated(EnumType.STRING)
+    @Column(
+        name = "account_status",
+        nullable = false,
+        length = 32,
+        columnDefinition = "varchar(32) default 'ACTIVE'"
+    )
+    val accountStatus: br.com.condomus.core.domain.entities.account.AccountStatus =
+        br.com.condomus.core.domain.entities.account.AccountStatus.ACTIVE,
 
     @Column(nullable = false)
     val active: Boolean = true,

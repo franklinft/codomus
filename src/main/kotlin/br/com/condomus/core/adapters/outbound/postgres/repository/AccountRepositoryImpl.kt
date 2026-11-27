@@ -9,20 +9,27 @@ class AccountRepositoryImpl(
     private val accountJpaRepository: AccountJpaRepository
 ) : AccountRepository {
 
-    override fun save(accountModel: AccountModel) {
-
-        val entity = AccountEntity(
-            name = accountModel.name,
-            status = accountModel.status
+    override fun save(accountModel: AccountModel): AccountModel {
+        val entity = accountJpaRepository.save(
+            AccountEntity(
+                id = accountModel.id,
+                name = accountModel.name,
+                status = accountModel.status
+            )
         )
 
-        accountJpaRepository.save(entity)
+        return AccountModel(
+            id = entity.id,
+            name = entity.name,
+            status = entity.status
+        )
     }
 
     override fun getList(): List<AccountModel> {
         val entities = accountJpaRepository.findAll()
         return entities.map { entity ->
             AccountModel(
+                id = entity.id,
                 name = entity.name,
                 status = entity.status
             )

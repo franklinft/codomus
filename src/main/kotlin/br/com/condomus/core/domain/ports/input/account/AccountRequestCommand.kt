@@ -1,4 +1,5 @@
-package br.com.condomus.core.domain.entities.account
+package br.com.condomus.core.domain.ports.input.account
+import br.com.condomus.core.domain.entities.account.AccountStatus
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 

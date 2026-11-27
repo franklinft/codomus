@@ -1,7 +1,6 @@
-package br.com.condomus.core.domain.ports.input
+package br.com.condomus.core.domain.ports.input.account
 
 import br.com.condomus.core.domain.entities.account.AccountModel
-import br.com.condomus.core.domain.entities.account.AccountRequestCommand
 
 interface AccountUseCase {
     fun createAccount(
@@ -9,7 +8,7 @@ interface AccountUseCase {
         channelId: String,
         correlationId: String,
         flowId: String
-    )
+    ): AccountModel
 
     fun getAccountList(
         channelId: String,

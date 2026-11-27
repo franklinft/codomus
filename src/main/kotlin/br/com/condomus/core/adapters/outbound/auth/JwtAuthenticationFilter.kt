@@ -1,6 +1,8 @@
-package br.com.condomus.core.adapters.outbound.jwt
+package br.com.condomus.core.adapters.outbound.auth
 
-import br.com.condomus.core.domain.ports.output.JwtTokenUseCase
+import br.com.condomus.core.adapters.outbound.postgres.repository.user.UserRepository
+import br.com.condomus.core.domain.entities.account.AccountStatus
+import br.com.condomus.core.domain.ports.output.auth.JwtTokenUseCase
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
@@ -11,7 +13,8 @@ import org.springframework.web.filter.OncePerRequestFilter
 
 @Component
 class JwtAuthenticationFilter(
-    private val jwtTokenUseCase: JwtTokenUseCase
+    private val jwtTokenUseCase: JwtTokenUseCase,
+    private val userRepository: UserRepository
 ) : OncePerRequestFilter() {
 
     override fun doFilterInternal(
@@ -41,9 +44,22 @@ class JwtAuthenticationFilter(
         }
 
         val email = jwtTokenUseCase.extractSubject(token)
+        val personId = jwtTokenUseCase.extractPersonId(token)
+        val accountId = jwtTokenUseCase.extractAccountId(token)
+        val user = userRepository.findByPersonIdAndAccountId(personId, accountId)
+
+        if (
+            user == null ||
+            user.email != email ||
+            !user.active ||
+            user.accountStatus != AccountStatus.ACTIVE
+        ) {
+            response.status = HttpServletResponse.SC_UNAUTHORIZED
+            return
+        }
 
         val authentication = UsernamePasswordAuthenticationToken(
-            email,
+            user,
             null,
             emptyList()
         )

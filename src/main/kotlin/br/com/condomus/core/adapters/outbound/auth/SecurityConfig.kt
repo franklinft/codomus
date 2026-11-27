@@ -1,7 +1,8 @@
-package br.com.condomus.core.adapters.outbound.jwt
+package br.com.condomus.core.adapters.outbound.auth
 
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpMethod
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.web.SecurityFilterChain
@@ -23,6 +24,8 @@ class SecurityConfig(
 
             .authorizeHttpRequests {
                 it.requestMatchers("/v1/auth/**").permitAll()
+                it.requestMatchers(HttpMethod.POST, "/v1/tenants").permitAll()
+                it.requestMatchers(HttpMethod.POST, "/v1/users").permitAll()
                 it.anyRequest().authenticated()
             }
 
