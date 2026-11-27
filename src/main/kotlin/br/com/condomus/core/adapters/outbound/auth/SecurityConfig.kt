@@ -3,6 +3,9 @@ package br.com.condomus.core.adapters.outbound.auth
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
+import org.springframework.web.cors.CorsConfiguration
+import org.springframework.web.cors.CorsConfigurationSource
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.web.SecurityFilterChain
@@ -19,10 +22,12 @@ class SecurityConfig(
 
         http
             .csrf { it.disable() }
+            .cors { }
             .formLogin { it.disable() }
             .httpBasic { it.disable() }
 
             .authorizeHttpRequests {
+                it.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 it.requestMatchers("/v1/auth/**").permitAll()
                 it.requestMatchers(HttpMethod.POST, "/v1/tenants").permitAll()
                 it.requestMatchers(HttpMethod.POST, "/v1/users").permitAll()
@@ -35,5 +40,39 @@ class SecurityConfig(
             )
 
         return http.build()
+    }
+
+    @Bean
+    fun corsConfigurationSource(): CorsConfigurationSource {
+        val configuration = CorsConfiguration().apply {
+            allowedOriginPatterns = listOf(
+                "http://localhost:*",
+                "http://127.0.0.1:*",
+                "http://*.nip.io:*",
+                "https://*.nip.io:*"
+            )
+            allowedMethods = listOf(
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "OPTIONS"
+            )
+            allowedHeaders = listOf(
+                "Authorization",
+                "Content-Type",
+                "Accept",
+                "correlationId",
+                "flowId"
+            )
+            exposedHeaders = listOf("Authorization")
+            allowCredentials = false
+            maxAge = 3600
+        }
+
+        return UrlBasedCorsConfigurationSource().also {
+            it.registerCorsConfiguration("/**", configuration)
+        }
     }
 }

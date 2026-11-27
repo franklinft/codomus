@@ -46,4 +46,41 @@ class TenantUserController(
             )
         }
     }
+
+    @GetMapping("/{personId}")
+    @ResponseStatus(HttpStatus.OK)
+    fun findByPersonId(
+        @PathVariable tenantId: String,
+        @PathVariable personId: String,
+        @AuthenticationPrincipal authenticatedUser: UserModel,
+        @RequestHeader("correlationId", required = true) correlationId: String,
+        @RequestHeader("flowId", required = true) flowId: String
+    ): UserReply {
+        if (
+            authenticatedUser.tenantId != tenantId ||
+            authenticatedUser.personId != personId
+        ) {
+            throw ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Usuário não pertence ao contexto informado"
+            )
+        }
+
+        val user = userUseCase.findByTenantIdAndPersonId(tenantId, personId)
+            ?: throw ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuário não encontrado"
+            )
+
+        return UserReply(
+            personId = user.personId,
+            accountId = user.accountId,
+            tenantId = user.tenantId,
+            email = user.email,
+            name = user.name,
+            role = user.role,
+            accountStatus = user.accountStatus,
+            active = user.active
+        )
+    }
 }

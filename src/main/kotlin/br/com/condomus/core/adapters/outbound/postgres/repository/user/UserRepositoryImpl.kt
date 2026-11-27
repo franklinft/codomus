@@ -59,6 +59,25 @@ class UserRepositoryImpl(
             )
         }
 
+    override fun findByTenantIdAndPersonId(
+        tenantId: String,
+        personId: String
+    ): UserModel? {
+        return userRepository.findByTenantIdAndId(tenantId, personId)?.let {
+            UserModel(
+                email = it.email,
+                password = it.passwordHash,
+                tenantId = it.tenantId,
+                personId = it.id,
+                accountId = it.accountId,
+                name = it.name,
+                role = it.role,
+                accountStatus = it.accountStatus,
+                active = it.active
+            )
+        }
+    }
+
     override fun findAll(): List<UserModel> {
         return userRepository.findAll().map {
             UserModel(

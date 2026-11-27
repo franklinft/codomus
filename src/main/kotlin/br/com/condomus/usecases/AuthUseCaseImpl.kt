@@ -37,7 +37,10 @@ class AuthUseCaseImpl(
         return AuthReply(
             accessToken = token,
             expiresIn = 120L,
-            refreshToken = refreshToken
+            refreshToken = refreshToken,
+            personId = requireNotNull(user.personId),
+            accountId = requireNotNull(user.accountId),
+            tenantId = requireNotNull(user.tenantId)
         )
     }
 
@@ -73,7 +76,10 @@ class AuthUseCaseImpl(
             refreshToken =
                 jwtTokenUseCase.generateRefreshToken(user),
 
-            expiresIn = 1800
+            expiresIn = 1800,
+            personId = requireNotNull(user.personId),
+            accountId = requireNotNull(user.accountId),
+            tenantId = requireNotNull(user.tenantId)
         )
     }
 }

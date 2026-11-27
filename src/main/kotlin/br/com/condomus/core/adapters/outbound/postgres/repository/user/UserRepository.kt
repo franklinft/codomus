@@ -6,6 +6,7 @@ interface UserRepository {
     fun findByEmail(email: String): UserModel
     fun findByPersonIdAndAccountId(personId: String, accountId: Long): UserModel?
     fun findAllByTenantId(tenantId: String): List<UserModel>
+    fun findByTenantIdAndPersonId(tenantId: String, personId: String): UserModel?
     fun findAll(): List<UserModel>
     fun save(user: UserModel): UserModel
 }

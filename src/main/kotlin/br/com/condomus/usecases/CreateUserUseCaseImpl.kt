@@ -45,4 +45,10 @@ class CreateUserUseCaseImpl(
 
     override fun findAllByTenantId(tenantId: String): List<UserModel> =
         userRepository.findAllByTenantId(tenantId)
+
+    override fun findByTenantIdAndPersonId(
+        tenantId: String,
+        personId: String
+    ): UserModel? =
+        userRepository.findByTenantIdAndPersonId(tenantId, personId)
 }
