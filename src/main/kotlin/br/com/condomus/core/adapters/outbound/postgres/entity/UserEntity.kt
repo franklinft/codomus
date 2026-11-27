@@ -4,15 +4,7 @@ import jakarta.persistence.*
 import java.time.LocalDateTime
 
 @Entity
-@Table(
-    name = "users",
-    uniqueConstraints = [
-        UniqueConstraint(
-            name = "uk_users_email",
-            columnNames = ["email"]
-        )
-    ]
-)
+@Table(name = "users")
 data class UserEntity(
 
     @Id
