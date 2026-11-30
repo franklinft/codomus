@@ -1,20 +1,26 @@
 package br.com.condomus.usecases
 
 import br.com.condomus.core.adapters.inbound.dtos.v1.auth.AuthReply
+import br.com.condomus.core.adapters.outbound.auth.RefreshTokenHash
 import br.com.condomus.core.adapters.outbound.postgres.repository.user.UserRepository
+import br.com.condomus.core.adapters.outbound.postgres.entity.RefreshTokenEntity
+import br.com.condomus.core.adapters.outbound.postgres.repository.RefreshTokenJpaRepository
 import br.com.condomus.core.domain.ports.input.auth.AuthRequestCommand
 import br.com.condomus.core.domain.ports.input.auth.RefreshTokenCommand
 import br.com.condomus.core.domain.ports.input.auth.AuthUseCase
 import br.com.condomus.core.domain.ports.output.auth.JwtTokenUseCase
 import org.slf4j.LoggerFactory
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
+import java.time.LocalDateTime
 
 @Service
 class AuthUseCaseImpl(
     private val userRepository: UserRepository,
     private val jwtTokenUseCase: JwtTokenUseCase,
-    private val passwordEncoder: PasswordEncoder
+    private val passwordEncoder: PasswordEncoder,
+    private val refreshTokenRepository: RefreshTokenJpaRepository
 ) : AuthUseCase {
 
     private val logger = LoggerFactory.getLogger(AuthUseCaseImpl::class.java)
@@ -33,6 +39,7 @@ class AuthUseCaseImpl(
 
         val token = jwtTokenUseCase.generate(user)
         val refreshToken = jwtTokenUseCase.generateRefreshToken(user)
+        persistRefreshToken(refreshToken, user.email)
 
         return AuthReply(
             accessToken = token,
@@ -44,12 +51,16 @@ class AuthUseCaseImpl(
         )
     }
 
+    @Transactional
     override fun refresh(
         requestRefreshCommand: RefreshTokenCommand
     ): AuthReply {
 
         if (
             !jwtTokenUseCase.validate(
+                requestRefreshCommand.refreshToken
+            ) ||
+            !jwtTokenUseCase.isRefreshToken(
                 requestRefreshCommand.refreshToken
             )
         ) {
@@ -63,23 +74,56 @@ class AuthUseCaseImpl(
                 requestRefreshCommand.refreshToken
             )
 
+        val storedRefreshToken =
+            refreshTokenRepository.findByTokenHashForUpdate(
+                RefreshTokenHash.hash(requestRefreshCommand.refreshToken)
+            )
+
+        if (
+            storedRefreshToken == null ||
+            storedRefreshToken.email != email ||
+            storedRefreshToken.revokedAt != null ||
+            !storedRefreshToken.expiresAt.isAfter(LocalDateTime.now())
+        ) {
+            throw RuntimeException("Refresh token inválido")
+        }
+
+        storedRefreshToken.revokedAt = LocalDateTime.now()
+        refreshTokenRepository.save(storedRefreshToken)
+
         val user =
             userRepository.findByEmail(email)
                 ?: throw RuntimeException(
                     "Usuário não encontrado"
                 )
 
+        val newRefreshToken = jwtTokenUseCase.generateRefreshToken(user)
+        persistRefreshToken(newRefreshToken, user.email)
+
         return AuthReply(
             accessToken =
                 jwtTokenUseCase.generate(user),
 
-            refreshToken =
-                jwtTokenUseCase.generateRefreshToken(user),
+            refreshToken = newRefreshToken,
 
-            expiresIn = 1800,
+            expiresIn = 120L,
             personId = requireNotNull(user.personId),
             accountId = requireNotNull(user.accountId),
             tenantId = requireNotNull(user.tenantId)
+        )
+    }
+
+    private fun persistRefreshToken(
+        refreshToken: String,
+        email: String
+    ) {
+        refreshTokenRepository.save(
+            RefreshTokenEntity(
+                tokenHash = RefreshTokenHash.hash(refreshToken),
+                email = email,
+                expiresAt = LocalDateTime.now().plusDays(7),
+                createdAt = LocalDateTime.now()
+            )
         )
     }
 }

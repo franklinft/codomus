@@ -45,7 +45,7 @@ class JwtTokenImpl(
 
         return Jwts.builder()
             .subject(user.email)
-            .claim("type", "refresh")
+            .claim("type", REFRESH_TOKEN_TYPE)
             .issuedAt(Date())
             .expiration(
                 Date(
@@ -76,6 +76,14 @@ class JwtTokenImpl(
         }
     }
 
+    override fun isRefreshToken(token: String): Boolean {
+        return try {
+            claims(token)["type"] == REFRESH_TOKEN_TYPE
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     override fun extractSubject(token: String): String {
         return claims(token).subject
     }
@@ -96,4 +104,8 @@ class JwtTokenImpl(
             .build()
             .parseSignedClaims(token)
             .payload
+
+    private companion object {
+        const val REFRESH_TOKEN_TYPE = "refresh"
+    }
 }
