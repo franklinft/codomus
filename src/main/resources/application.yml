@@ -10,3 +10,12 @@ spring:
     username: postgres
     password: postgres
     driver-class-name: org.postgresql.Driver
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  public-origin: ${APP_PUBLIC_ORIGIN:http://localhost:3000}

@@ -5,8 +5,9 @@ import java.time.LocalDateTime
 data class VisitorInvitationModel(
     val id: String? = null,
     val tenantId: String,
+    val personId: String,
     val residentId: String?,
-    val visitorName: String,
+    val name: String,
     val visitorType: String,
     val additionalInfo: String? = null,
     val authorizationMode: VisitorAuthorizationMode,

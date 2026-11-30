@@ -28,7 +28,7 @@
 
 ## VisitorInvitation
 
-`id`, `tenantId`, `residentId`, `visitorName`, `visitorType`,
+`id`, `tenantId`, `residentId`, `name`, `visitorType`,
 `authorizationMode`, `apartment`, `block`, `createdAt`, `expiresAt`,
 `status`, `qrCodeTokenHash`, `publicUrl` e timestamps de autorização/validação.
 

@@ -4,6 +4,9 @@
 
 - [x] Configurar Spring Boot, Gradle e PostgreSQL local.
 - [x] Criar `docker-compose.yml` e `devtools/start-local.sh`.
+- [x] Adicionar Dockerfile multi-stage para o backend.
+- [x] Adicionar serviço backend ao Docker Compose.
+- [x] Expor `/actuator/health` para health checks do ALB.
 - [x] Criar models de tenant, usuário, morador, convite e encomenda.
 - [x] Criar ports de repositories.
 - [x] Criar adapters JPA dos repositories.
@@ -20,17 +23,30 @@
 
 ## Domínios funcionais
 
-- [ ] Criar use case e controller de moradores.
-- [ ] Criar use case de criação e listagem de encomendas.
-- [ ] Criar use cases de convite e revogação.
-- [ ] Criar use case de validação idempotente de QR Code.
-- [ ] Criar autorização de chegada pelo morador.
-- [ ] Criar sincronização offline.
+- [x] Criar use case e controller de moradores.
+- [x] Criar use case de criação e listagem de encomendas.
+- [x] Criar use cases de convite e revogação.
+- [x] Restringir convites ao `tenantId` e `personId` autenticados.
+- [x] Criar use case de validação idempotente de QR Code.
+- [x] Criar autorização de chegada pelo morador.
+- [x] Criar sincronização offline.
+
+## Integração frontend
+
+- [x] Manter mock server e mocks de domínio para desenvolvimento isolado.
+- [x] Adicionar chave `NEXT_PUBLIC_USE_MOCKS` para alternar mock e backend.
+- [ ] Trocar as relações do frontend para os endpoints reais.
+- [ ] Criar cenários de quickstart com `NEXT_PUBLIC_USE_MOCKS=false`.
 
 ## Persistência e qualidade
 
+- [x] Definir arquitetura CQRS incremental com PostgreSQL compartilhado.
+- [x] Separar ports e handlers de commands e queries para convites.
+- [x] Migrar as operações de escrita de convites para command handler.
+- [x] Migrar as operações de leitura de convites para query handler.
+- [x] Criar projeção de leitura para consulta pública de convites.
 - [ ] Substituir `ddl-auto: update` por Flyway em ambientes não locais.
-- [ ] Criar migrations versionadas.
+- [x] Criar migration de ownership por pessoa para convites.
 - [ ] Criar testes unitários de regras de transição.
 - [ ] Criar testes de integração com PostgreSQL.
 - [ ] Adicionar auditoria e correlation ID.

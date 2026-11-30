@@ -21,11 +21,14 @@ data class VisitorInvitationEntity(
     @Column(name = "tenant_id", nullable = false)
     val tenantId: String,
 
+    @Column(name = "person_id", nullable = false)
+    val personId: String,
+
     @Column(name = "resident_id")
     val residentId: String? = null,
 
     @Column(name = "visitor_name", nullable = false, length = 150)
-    val visitorName: String,
+    val name: String,
 
     @Column(name = "visitor_type", nullable = false, length = 50)
     val visitorType: String,

@@ -28,7 +28,20 @@ class SecurityConfig(
 
             .authorizeHttpRequests {
                 it.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                it.requestMatchers("/actuator/health").permitAll()
                 it.requestMatchers("/v1/auth/**").permitAll()
+                it.requestMatchers(
+                    HttpMethod.GET,
+                    "/v1/visitor-invitations/public"
+                ).permitAll()
+                it.requestMatchers(
+                    HttpMethod.POST,
+                    "/v1/visitor-invitations/validate"
+                ).permitAll()
+                it.requestMatchers(
+                    HttpMethod.POST,
+                    "/v1/visitor-invitations/sync"
+                ).permitAll()
                 it.requestMatchers(HttpMethod.POST, "/v1/tenants").permitAll()
                 it.requestMatchers(HttpMethod.POST, "/v1/users").permitAll()
                 it.anyRequest().authenticated()
@@ -49,7 +62,9 @@ class SecurityConfig(
                 "http://localhost:*",
                 "http://127.0.0.1:*",
                 "http://*.nip.io:*",
-                "https://*.nip.io:*"
+                "https://*.nip.io:*",
+                "https://condommus.com.br",
+                "https://www.condommus.com.br"
             )
             allowedMethods = listOf(
                 "GET",
@@ -64,7 +79,8 @@ class SecurityConfig(
                 "Content-Type",
                 "Accept",
                 "correlationId",
-                "flowId"
+                "flowId",
+                "channelId"
             )
             exposedHeaders = listOf("Authorization")
             allowCredentials = false

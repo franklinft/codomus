@@ -3,6 +3,7 @@ package br.com.condomus.core.adapters.outbound.postgres.repository
 import br.com.condomus.core.adapters.outbound.postgres.entity.VisitorInvitationEntity
 import br.com.condomus.core.domain.entities.visitor.VisitorInvitationModel
 import br.com.condomus.core.domain.entities.visitor.VisitorInvitationStatus
+import br.com.condomus.core.domain.ports.input.visitor.PublicVisitorInvitationView
 import br.com.condomus.core.domain.ports.output.visitor.VisitorInvitationRepository
 import org.springframework.stereotype.Repository
 
@@ -17,8 +18,9 @@ class VisitorInvitationRepositoryImpl(
             VisitorInvitationEntity(
                 id = invitation.id ?: java.util.UUID.randomUUID().toString(),
                 tenantId = invitation.tenantId,
+                personId = invitation.personId,
                 residentId = invitation.residentId,
-                visitorName = invitation.visitorName,
+                name = invitation.name,
                 visitorType = invitation.visitorType,
                 additionalInfo = invitation.additionalInfo,
                 authorizationMode = invitation.authorizationMode,
@@ -42,14 +44,32 @@ class VisitorInvitationRepositoryImpl(
     override fun findByTokenHash(tokenHash: String): VisitorInvitationModel? =
         repository.findByQrCodeTokenHash(tokenHash)?.toModel()
 
-    override fun findAllByTenantId(tenantId: String): List<VisitorInvitationModel> =
-        repository.findAllByTenantId(tenantId).map { it.toModel() }
+    override fun findPublicByTokenHash(
+        tokenHash: String
+    ): PublicVisitorInvitationView? =
+        repository.findPublicByQrCodeTokenHash(tokenHash)?.let {
+            PublicVisitorInvitationView(
+                name = it.name,
+                visitorType = it.visitorType,
+                expiresAt = it.expiresAt,
+                status = it.status
+            )
+        }
+
+    override fun findAllByTenantIdAndPersonId(
+        tenantId: String,
+        personId: String
+    ): List<VisitorInvitationModel> =
+        repository.findAllByTenantIdAndPersonId(tenantId, personId)
+            .map { it.toModel() }
 
     override fun findPendingAuthorizations(
-        tenantId: String
+        tenantId: String,
+        personId: String
     ): List<VisitorInvitationModel> =
-        repository.findAllByTenantIdAndStatus(
+        repository.findAllByTenantIdAndPersonIdAndStatus(
             tenantId,
+            personId,
             VisitorInvitationStatus.AWAITING_CONFIRMATION
         ).map { it.toModel() }
 
@@ -57,8 +77,9 @@ class VisitorInvitationRepositoryImpl(
         VisitorInvitationModel(
             id = id,
             tenantId = tenantId,
+            personId = personId,
             residentId = residentId,
-            visitorName = visitorName,
+            name = name,
             visitorType = visitorType,
             additionalInfo = additionalInfo,
             authorizationMode = authorizationMode,
