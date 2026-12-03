@@ -18,6 +18,11 @@ class VisitorInvitationQueryHandlerImpl(
     ): List<VisitorInvitationModel> =
         invitationRepository.findAllByTenantIdAndPersonId(tenantId, personId)
 
+    override fun findAllByTenantId(
+        tenantId: String
+    ): List<VisitorInvitationModel> =
+        invitationRepository.findAllByTenantId(tenantId)
+
     override fun findPendingAuthorizations(
         tenantId: String,
         personId: String

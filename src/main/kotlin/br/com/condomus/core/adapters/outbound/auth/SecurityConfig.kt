@@ -42,7 +42,6 @@ class SecurityConfig(
                     HttpMethod.POST,
                     "/v1/visitor-invitations/sync"
                 ).permitAll()
-                it.requestMatchers(HttpMethod.POST, "/v1/tenants").permitAll()
                 it.requestMatchers(HttpMethod.POST, "/v1/users").permitAll()
                 it.anyRequest().authenticated()
             }

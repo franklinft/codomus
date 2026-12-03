@@ -41,6 +41,11 @@ O backend adotará CQRS no nível da aplicação, sem event sourcing, mensageria
 bancos separados nesta fase. Comandos alteram estado; queries são somente
 leitura e podem usar projeções ou DTOs específicos.
 
+Repositories nunca são chamados diretamente por controllers ou pelo domínio.
+Toda persistência passa por um input port implementado em `usecases`, que
+depende apenas de output ports. Controllers são adapters HTTP e não orquestram
+queries compostas.
+
 Commands principais:
 
 - criação de tenant, usuário, convite e encomenda;
@@ -58,12 +63,28 @@ concentra mutações e `VisitorInvitationQueryHandler` concentra leituras. O
 controller permanece responsável apenas pelo adapter HTTP e pelo mapeamento
 dos dados de autenticação para os handlers.
 
+O painel do porteiro reutiliza os endpoints de recursos existentes. A listagem
+de convites retorna os convites do próprio usuário para moradores e todos os
+convites do tenant para usuários `CONCIERGE` ou `ADMIN`; encomendas e perfil
+seguem suas próprias rotas.
+
 A consulta pública por token usa uma projeção de leitura com apenas `name`,
 `visitorType`, `expiresAt` e `status`, evitando hidratar a entidade completa.
 
 Cada handler deve receber o contexto autenticado quando necessário e aplicar
 o escopo por `tenantId` e `personId` no port/query, sem confiar em IDs enviados
 pelo cliente.
+
+Para consultas de porteiro, o escopo é `tenantId` e o papel deve ser
+`CONCIERGE` ou `ADMIN`. A autorização ocorre no query use case, antes da
+consulta aos output ports, mesmo que a interface esconda recursos de outros
+perfis.
+
+O papel de plataforma `ADMIN` é representado pela permissão especial `ALL`,
+derivada no backend. Os endpoints de listagem e criação de tenants validam
+essa permissão global antes de consultar ou alterar o catálogo; papéis
+não administrativos continuam usando permissões granulares e escopo de
+tenant.
 
 Na primeira fase, o PostgreSQL continuará sendo usado para leitura e escrita.
 Não serão introduzidos event sourcing, Kafka, filas, bancos separados ou

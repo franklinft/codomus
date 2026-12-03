@@ -71,8 +71,8 @@ visitor:write
 visitor:validate
 package:read
 package:write
-tenant:read
-tenant:write
+tenants.read
+tenants.create
 ```
 
 Essa verificação é complementar. O backend deve repetir a autorização e

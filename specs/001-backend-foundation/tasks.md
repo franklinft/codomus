@@ -18,6 +18,9 @@
 - [ ] Criar DTOs de erro padronizados.
 - [ ] Criar fluxo completo de usuário e associação account/tenant.
 - [ ] Ajustar `/v1/auth/token` para retornar contexto multi-tenant.
+- [x] Expor papel e permissões derivadas no perfil de usuário do tenant.
+- [x] Representar `ADMIN` com `ALL` e autorizar listagem/criação global de
+  tenants.
 - [ ] Adicionar autorização explícita de conta ativa.
 - [ ] Criar seed local de usuário administrador.
 

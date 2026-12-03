@@ -9,21 +9,8 @@ class UserRepositoryImpl(
     private val userRepository: UserJpaRepository
 ) : UserRepository {
 
-    override fun findByEmail(email: String): UserModel {
-        val user: UserEntity = userRepository.findUserByEmail(email)
-
-        return UserModel(
-            email = user.email,
-            password = user.passwordHash,
-            tenantId = user.tenantId,
-            personId = user.id,
-            accountId = user.accountId,
-            name = user.name,
-            role = user.role,
-            accountStatus = user.accountStatus,
-            active = user.active
-        )
-    }
+    override fun findByEmail(email: String): UserModel? =
+        userRepository.findUserByEmail(email)?.let(::toModel)
 
     override fun findByPersonIdAndAccountId(
         personId: String,
@@ -121,4 +108,16 @@ class UserRepositoryImpl(
             active = saved.active
         )
     }
+
+    private fun toModel(user: UserEntity) = UserModel(
+        email = user.email,
+        password = user.passwordHash,
+        tenantId = user.tenantId,
+        personId = user.id,
+        accountId = user.accountId,
+        name = user.name,
+        role = user.role,
+        accountStatus = user.accountStatus,
+        active = user.active
+    )
 }

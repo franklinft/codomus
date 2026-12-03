@@ -8,6 +8,8 @@ interface VisitorInvitationQueryHandler {
         personId: String
     ): List<VisitorInvitationModel>
 
+    fun findAllByTenantId(tenantId: String): List<VisitorInvitationModel>
+
     fun findPendingAuthorizations(
         tenantId: String,
         personId: String

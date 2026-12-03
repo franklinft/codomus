@@ -3,6 +3,10 @@
 Esta pasta contém as especificações funcionais e técnicas do backend
 Condomus.
 
+As regras operacionais de arquitetura, CQRS e dependências entre camadas estão
+em [`../PLAYBOOK.md`](../PLAYBOOK.md). O playbook deve ser consultado antes de
+criar controllers, use cases, queries ou adapters.
+
 Cada funcionalidade deve possuir uma pasta numerada com:
 
 ```text

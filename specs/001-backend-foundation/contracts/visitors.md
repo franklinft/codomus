@@ -75,11 +75,12 @@ Esse endpoint não exige autenticação e retorna somente os dados públicos do
 convite. O token não é armazenado em texto puro; o backend persiste somente o
 hash SHA-256.
 
-## Listar convites do tenant
+## Listar convites
 
 `GET /v1/visitor-invitations`
 
-Exige Bearer token e retorna somente convites do tenant autenticado.
+Exige Bearer token. Moradores recebem seus próprios convites; usuários
+`CONCIERGE` e `ADMIN` recebem todos os convites do tenant autenticado.
 
 ## Sincronização offline
 

@@ -2,6 +2,7 @@ package br.com.condomus.core.adapters.inbound.rest.v1
 
 import br.com.condomus.core.adapters.inbound.dtos.v1.user.UserReply
 import br.com.condomus.core.domain.entities.account.UserModel
+import br.com.condomus.core.domain.entities.account.UserPermissions
 import br.com.condomus.core.domain.ports.input.user.UserUseCase
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -26,7 +27,11 @@ class TenantUserController(
         @RequestHeader("correlationId", required = true) correlationId: String,
         @RequestHeader("flowId", required = true) flowId: String
     ): List<UserReply> {
-        if (authenticatedUser.tenantId != tenantId) {
+        if (
+            authenticatedUser.tenantId != tenantId &&
+            !UserPermissions.forRole(authenticatedUser.role)
+                .contains(UserPermissions.ALL)
+        ) {
             throw ResponseStatusException(
                 HttpStatus.FORBIDDEN,
                 "Usuário não pertence ao tenant informado"
@@ -41,6 +46,7 @@ class TenantUserController(
                 email = user.email,
                 name = user.name,
                 role = user.role,
+                permissions = UserPermissions.forRole(user.role),
                 accountStatus = user.accountStatus,
                 active = user.active
             )
@@ -56,17 +62,11 @@ class TenantUserController(
         @RequestHeader("correlationId", required = true) correlationId: String,
         @RequestHeader("flowId", required = true) flowId: String
     ): UserReply {
-        if (
-            authenticatedUser.tenantId != tenantId ||
-            authenticatedUser.personId != personId
-        ) {
-            throw ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Usuário não pertence ao contexto informado"
-            )
-        }
-
-        val user = userUseCase.findByTenantIdAndPersonId(tenantId, personId)
+        val user = userUseCase.findByTenantIdAndPersonId(
+            tenantId,
+            personId,
+            authenticatedUser
+        )
             ?: throw ResponseStatusException(
                 HttpStatus.NOT_FOUND,
                 "Usuário não encontrado"
@@ -79,6 +79,7 @@ class TenantUserController(
             email = user.email,
             name = user.name,
             role = user.role,
+            permissions = UserPermissions.forRole(user.role),
             accountStatus = user.accountStatus,
             active = user.active
         )

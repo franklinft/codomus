@@ -1,6 +1,7 @@
 package br.com.condomus.core.adapters.inbound.rest.v1
 
 import br.com.condomus.core.adapters.inbound.dtos.v1.tenant.TenantReply
+import br.com.condomus.core.domain.entities.account.UserModel
 import br.com.condomus.core.domain.ports.input.tenant.TenantRequestCommand
 import br.com.condomus.core.domain.ports.input.tenant.TenantUseCase
 import jakarta.validation.Valid
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.security.core.annotation.AuthenticationPrincipal
 
 @RestController
 @RequestMapping("/v1/tenants")
@@ -23,6 +25,7 @@ class TenantController(
 
     @GetMapping
     fun findAll(
+        @AuthenticationPrincipal authenticatedUser: UserModel,
         @RequestHeader("correlationId", required = true) correlationId: String,
         @RequestHeader("flowId", required = true) flowId: String
     ): List<TenantReply> {
@@ -31,13 +34,14 @@ class TenantController(
             correlationId,
             flowId
         )
-        return tenantUseCase.findAll()
+        return tenantUseCase.findAll(authenticatedUser)
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun create(
         @Valid @RequestBody request: TenantRequestCommand,
+        @AuthenticationPrincipal authenticatedUser: UserModel,
         @RequestHeader("correlationId", required = true) correlationId: String,
         @RequestHeader("flowId", required = true) flowId: String
     ): TenantReply {
@@ -46,6 +50,6 @@ class TenantController(
             correlationId,
             flowId
         )
-        return tenantUseCase.create(request)
+        return tenantUseCase.create(request, authenticatedUser)
     }
 }

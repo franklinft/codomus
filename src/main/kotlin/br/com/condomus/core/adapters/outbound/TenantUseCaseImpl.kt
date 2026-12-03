@@ -5,8 +5,12 @@ import br.com.condomus.core.domain.entities.tenant.TenantModel
 import br.com.condomus.core.domain.ports.input.tenant.TenantRequestCommand
 import br.com.condomus.core.domain.ports.input.tenant.TenantSchemaService
 import br.com.condomus.core.domain.ports.input.tenant.TenantUseCase
+import br.com.condomus.core.domain.entities.account.UserModel
+import br.com.condomus.core.domain.entities.account.UserPermissions
 import br.com.condomus.core.domain.ports.output.tenant.TenantRepository
 import org.springframework.stereotype.Service
+import org.springframework.http.HttpStatus
+import org.springframework.web.server.ResponseStatusException
 import java.time.LocalDateTime
 
 @Service
@@ -15,14 +19,11 @@ class TenantUseCaseImpl(
     private val tenantSchemaService: TenantSchemaService
 ) : TenantUseCase {
 
-    override fun create(
-        command: TenantRequestCommand
-    ): TenantReply {
-
+    private fun createTenant(command: TenantRequestCommand): TenantReply {
         val tenantId = java.util.UUID.randomUUID().toString()
 
         val schemaName =
-            "tenant_${tenantId.replace("-", "").take(8)}"
+            "tenant_${tenantId.replace("-", "")}"
 
         val tenant =
             TenantModel(
@@ -36,7 +37,8 @@ class TenantUseCaseImpl(
         tenantRepository.save(tenant)
 
         tenantSchemaService.create(
-            schemaName
+            schemaName = schemaName,
+            tenantId = tenantId
         )
 
         return TenantReply(
@@ -45,11 +47,30 @@ class TenantUseCaseImpl(
         )
     }
 
-    override fun findAll(): List<TenantReply> =
-        tenantRepository.findAll().map { tenant ->
+    override fun create(
+        command: TenantRequestCommand,
+        authenticatedUser: UserModel
+    ): TenantReply {
+        requireGlobalTenantPermission(authenticatedUser)
+        return createTenant(command)
+    }
+
+    override fun findAll(authenticatedUser: UserModel): List<TenantReply> {
+        requireGlobalTenantPermission(authenticatedUser)
+        return tenantRepository.findAll().map { tenant ->
             TenantReply(
                 id = tenant.id,
                 name = tenant.name
             )
         }
+    }
+
+    private fun requireGlobalTenantPermission(user: UserModel) {
+        if (!UserPermissions.forRole(user.role).contains(UserPermissions.ALL)) {
+            throw ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Usuário não possui permissão global para gerenciar tenants"
+            )
+        }
+    }
 }

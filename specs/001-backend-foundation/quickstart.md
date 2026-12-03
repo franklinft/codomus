@@ -19,6 +19,12 @@ O health check fica disponível em `http://localhost:8080/actuator/health`.
 
 Convites autenticados são vinculados ao `personId` presente no token JWT e
 listados, revogados e autorizados somente dentro do par `tenantId`/`personId`.
+
+Para validar a autorização de plataforma, autentique um usuário `ADMIN` e
+confirme que seu perfil retorna `permissions: ["ALL"]`. Esse usuário pode
+executar `GET /v1/tenants` e `POST /v1/tenants` para qualquer tenant. Um
+usuário não administrativo deve receber `403` nessas duas rotas e continuar
+recebendo apenas suas permissões granulares.
 A migration `V2__scope_visitor_invitations_to_person.sql` remove convites
 anteriores antes de adicionar essa regra de ownership.
 

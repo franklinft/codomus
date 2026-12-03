@@ -21,8 +21,8 @@ Response `201 Created`:
 }
 ```
 
-Durante o bootstrap local, a rota está pública. Em produção, deve exigir
-permissão administrativa.
+A rota exige autenticação e a permissão global `ALL`, derivada do papel
+`ADMIN`. A criação não fica limitada ao tenant associado ao token.
 
 ## Listar tenants
 
@@ -33,6 +33,10 @@ Header:
 ```http
 Authorization: Bearer <accessToken>
 ```
+
+A consulta exige autenticação e a permissão global `ALL`, derivada do papel
+`ADMIN`, e retorna todos os tenants ativos ou inativos disponíveis no
+catálogo.
 
 Response:
 

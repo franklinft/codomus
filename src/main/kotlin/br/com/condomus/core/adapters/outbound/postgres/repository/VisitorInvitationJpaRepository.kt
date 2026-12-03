@@ -26,6 +26,9 @@ interface VisitorInvitationJpaRepository :
         tenantId: String,
         personId: String
     ): List<VisitorInvitationEntity>
+    fun findAllByTenantIdOrderByExpiresAtAsc(
+        tenantId: String
+    ): List<VisitorInvitationEntity>
     fun findAllByTenantIdAndPersonIdAndStatus(
         tenantId: String,
         personId: String,

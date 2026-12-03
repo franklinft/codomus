@@ -10,4 +10,5 @@ interface JwtTokenUseCase {
     fun extractSubject(token: String): String
     fun extractPersonId(token: String): String
     fun extractAccountId(token: String): Long
+    fun extractTenantId(token: String): String
 }

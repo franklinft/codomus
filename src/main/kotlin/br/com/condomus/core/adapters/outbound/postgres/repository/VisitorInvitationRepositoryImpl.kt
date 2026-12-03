@@ -63,6 +63,12 @@ class VisitorInvitationRepositoryImpl(
         repository.findAllByTenantIdAndPersonId(tenantId, personId)
             .map { it.toModel() }
 
+    override fun findAllByTenantId(
+        tenantId: String
+    ): List<VisitorInvitationModel> =
+        repository.findAllByTenantIdOrderByExpiresAtAsc(tenantId)
+            .map { it.toModel() }
+
     override fun findPendingAuthorizations(
         tenantId: String,
         personId: String

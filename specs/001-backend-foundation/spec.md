@@ -34,6 +34,8 @@ moradores, convites de visitantes, validação de QR Code e encomendas.
 - Como morador, quero consultar moradores e autorizar chegadas.
 - Como porteiro, quero criar e validar convites.
 - Como porteiro, quero registrar encomendas associadas a um morador.
+- Como porteiro, quero visualizar em um painel meu perfil, visitas agendadas e
+  encomendas do condomínio.
 
 ## Regras de negócio
 
@@ -41,18 +43,29 @@ moradores, convites de visitantes, validação de QR Code e encomendas.
 - `personId`, `accountId` e `tenantId` devem pertencer à mesma associação.
 - Somente contas ativas podem operar.
 - Dados de um tenant não podem ser consultados por outro tenant.
+- O papel de plataforma `ADMIN` recebe somente a permissão especial `ALL`,
+  que autoriza listar e criar tenants globalmente, sem escopo de tenant.
+- Papéis não administrativos mantêm permissões granulares e não podem listar
+  ou criar tenants globalmente.
 - Convite `preauthorized` pode ser validado uma vez.
 - Convite `arrival` aguarda autorização do morador.
 - Convite expirado, revogado, negado ou validado não pode ser reutilizado.
 - Uma encomenda deve ser vinculada a um morador do tenant quando `residentId`
   for informado.
+- O painel do porteiro deve retornar somente visitas ativas e encomendas do
+  tenant do usuário autenticado.
 
 ## Critérios de aceite
 
 - [ ] O projeto inicia com PostgreSQL local.
 - [ ] `POST /v1/tenants` cria um tenant e seu schema.
-- [ ] `GET /v1/tenants` lista tenants conforme autorização.
+- [x] `GET /v1/tenants` lista todos os tenants para `ADMIN` com `ALL` e
+  rejeita os demais papéis.
+- [x] `POST /v1/tenants` cria tenants para `ADMIN` com `ALL` e rejeita os
+  demais papéis.
 - [ ] Login retorna token e contexto de identidade.
+- [x] O perfil de usuário retorna `role` e permissões derivadas; `ADMIN`
+  retorna somente `ALL`, enquanto os demais papéis mantêm permissões granulares.
 - [ ] Token inválido ou conta inativa não acessa recursos protegidos.
 - [ ] Repositories filtram dados por tenant.
 - [ ] Convites possuem transições de estado válidas.

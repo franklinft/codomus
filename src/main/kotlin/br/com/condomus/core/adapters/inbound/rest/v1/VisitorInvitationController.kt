@@ -49,12 +49,17 @@ class VisitorInvitationController(
         @RequestHeader("flowId") flowId: String
     ): StandardReply<List<br.com.condomus.core.adapters.inbound.dtos.v1.visitor.VisitorScheduleReply>> {
         val tenantId = requireNotNull(authenticatedUser.tenantId)
-        val personId = requireNotNull(authenticatedUser.personId)
+        val invitations = if (
+            authenticatedUser.role.uppercase() in DASHBOARD_ROLES
+        ) {
+            queryHandler.findAllByTenantId(tenantId)
+        } else {
+            val personId = requireNotNull(authenticatedUser.personId)
+            queryHandler.findAllByTenantIdAndPersonId(tenantId, personId)
+        }
 
         return StandardReply(
-            data = queryHandler
-                .findAllByTenantIdAndPersonId(tenantId, personId)
-                .map(::toScheduleReply)
+            data = invitations.map(::toScheduleReply)
         )
     }
 
@@ -240,6 +245,10 @@ class VisitorInvitationController(
             }
                 .getOrElse { LocalDateTime.parse(value) }
         } ?: LocalDateTime.now(businessZone)
+
+    private companion object {
+        val DASHBOARD_ROLES = setOf("CONCIERGE", "ADMIN")
+    }
 
     private fun toScheduleReply(
         model: br.com.condomus.core.domain.entities.visitor.VisitorInvitationModel

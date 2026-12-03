@@ -9,6 +9,7 @@ data class UserReply(
     val email: String,
     val name: String?,
     val role: String,
+    val permissions: Set<String> = emptySet(),
     val accountStatus: AccountStatus,
     val active: Boolean
 )

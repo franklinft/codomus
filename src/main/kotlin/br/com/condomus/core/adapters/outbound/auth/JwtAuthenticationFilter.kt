@@ -1,6 +1,8 @@
 package br.com.condomus.core.adapters.outbound.auth
 
 import br.com.condomus.core.adapters.outbound.postgres.repository.user.UserRepository
+import br.com.condomus.core.config.TenantContext
+import br.com.condomus.core.domain.ports.output.tenant.TenantRepository
 import br.com.condomus.core.domain.entities.account.AccountStatus
 import br.com.condomus.core.domain.ports.output.auth.JwtTokenUseCase
 import jakarta.servlet.FilterChain
@@ -14,7 +16,8 @@ import org.springframework.web.filter.OncePerRequestFilter
 @Component
 class JwtAuthenticationFilter(
     private val jwtTokenUseCase: JwtTokenUseCase,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val tenantRepository: TenantRepository
 ) : OncePerRequestFilter() {
 
     override fun doFilterInternal(
@@ -46,26 +49,37 @@ class JwtAuthenticationFilter(
         val email = jwtTokenUseCase.extractSubject(token)
         val personId = jwtTokenUseCase.extractPersonId(token)
         val accountId = jwtTokenUseCase.extractAccountId(token)
-        val user = userRepository.findByPersonIdAndAccountId(personId, accountId)
-
-        if (
-            user == null ||
-            user.email != email ||
-            !user.active ||
-            user.accountStatus != AccountStatus.ACTIVE
-        ) {
+        val tenantId = jwtTokenUseCase.extractTenantId(token)
+        val tenant = tenantRepository.findById(tenantId)
+        if (tenant == null || !tenant.active) {
             response.status = HttpServletResponse.SC_UNAUTHORIZED
             return
         }
 
-        val authentication = UsernamePasswordAuthenticationToken(
-            user,
-            null,
-            emptyList()
-        )
+        try {
+            TenantContext.set(tenant.schemaName)
+            val user = userRepository.findByPersonIdAndAccountId(personId, accountId)
 
-        SecurityContextHolder.getContext().authentication = authentication
+            if (
+                user == null ||
+                user.email != email ||
+                user.tenantId != tenant.id ||
+                !user.active ||
+                user.accountStatus != AccountStatus.ACTIVE
+            ) {
+                response.status = HttpServletResponse.SC_UNAUTHORIZED
+                return
+            }
 
-        filterChain.doFilter(request, response)
+            val authentication = UsernamePasswordAuthenticationToken(
+                user,
+                null,
+                emptyList()
+            )
+            SecurityContextHolder.getContext().authentication = authentication
+            filterChain.doFilter(request, response)
+        } finally {
+            TenantContext.clear()
+        }
     }
 }

@@ -26,6 +26,7 @@ class JwtTokenImpl(
             .subject(user.email)
             .claim("personId", requireNotNull(user.personId))
             .claim("accountId", requireNotNull(user.accountId))
+            .claim("tenantId", requireNotNull(user.tenantId))
             .issuedAt(Date())
             .expiration(
                 Date(System.currentTimeMillis() + 1000 * 60 * 2)
@@ -93,6 +94,9 @@ class JwtTokenImpl(
 
     override fun extractAccountId(token: String): Long =
         claims(token)["accountId"].toString().toLong()
+
+    override fun extractTenantId(token: String): String =
+        claims(token)["tenantId"].toString()
 
     private fun claims(token: String) =
         Jwts.parser()

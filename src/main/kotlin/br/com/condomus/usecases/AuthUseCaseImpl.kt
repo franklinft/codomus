@@ -5,10 +5,12 @@ import br.com.condomus.core.adapters.outbound.auth.RefreshTokenHash
 import br.com.condomus.core.adapters.outbound.postgres.repository.user.UserRepository
 import br.com.condomus.core.adapters.outbound.postgres.entity.RefreshTokenEntity
 import br.com.condomus.core.adapters.outbound.postgres.repository.RefreshTokenJpaRepository
+import br.com.condomus.core.config.TenantContext
 import br.com.condomus.core.domain.ports.input.auth.AuthRequestCommand
 import br.com.condomus.core.domain.ports.input.auth.RefreshTokenCommand
 import br.com.condomus.core.domain.ports.input.auth.AuthUseCase
 import br.com.condomus.core.domain.ports.output.auth.JwtTokenUseCase
+import br.com.condomus.core.domain.ports.output.tenant.TenantRepository
 import org.slf4j.LoggerFactory
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -20,7 +22,8 @@ class AuthUseCaseImpl(
     private val userRepository: UserRepository,
     private val jwtTokenUseCase: JwtTokenUseCase,
     private val passwordEncoder: PasswordEncoder,
-    private val refreshTokenRepository: RefreshTokenJpaRepository
+    private val refreshTokenRepository: RefreshTokenJpaRepository,
+    private val tenantRepository: TenantRepository
 ) : AuthUseCase {
 
     private val logger = LoggerFactory.getLogger(AuthUseCaseImpl::class.java)
@@ -29,9 +32,8 @@ class AuthUseCaseImpl(
         loginRequestCommand: AuthRequestCommand
     ): AuthReply {
 
-        val user = userRepository.findByEmail(
-            loginRequestCommand.email
-        ) ?: throw RuntimeException("Usuário ou senha inválidos")
+        val user = findUserAcrossTenants(loginRequestCommand.email)
+            ?: throw RuntimeException("Usuário ou senha inválidos")
 
          if (!passwordEncoder.matches(loginRequestCommand.password, user.password)) {
              throw RuntimeException("Usuário ou senha inválidos")
@@ -92,7 +94,7 @@ class AuthUseCaseImpl(
         refreshTokenRepository.save(storedRefreshToken)
 
         val user =
-            userRepository.findByEmail(email)
+            findUserAcrossTenants(email)
                 ?: throw RuntimeException(
                     "Usuário não encontrado"
                 )
@@ -125,5 +127,20 @@ class AuthUseCaseImpl(
                 createdAt = LocalDateTime.now()
             )
         )
+    }
+
+    private fun findUserAcrossTenants(email: String): br.com.condomus.core.domain.entities.account.UserModel? {
+        return try {
+            tenantRepository.findAll()
+                .asSequence()
+                .filter { it.active }
+                .mapNotNull { tenant ->
+                    TenantContext.set(tenant.schemaName)
+                    userRepository.findByEmail(email)
+                }
+                .firstOrNull()
+        } finally {
+            TenantContext.clear()
+        }
     }
 }
