@@ -8,7 +8,9 @@ Request:
 
 ```json
 {
-  "name": "Residencial Milano 1"
+  "name": "Residencial Milano 1",
+  "cnpj": "12345678000190",
+  "host": "milano1.condommus.com.br"
 }
 ```
 
@@ -17,7 +19,10 @@ Response `201 Created`:
 ```json
 {
   "id": "uuid",
-  "name": "Residencial Milano 1"
+  "name": "Residencial Milano 1",
+  "cnpj": "12345678000190",
+  "host": "milano1.condommus.com.br",
+  "active": true
 }
 ```
 
@@ -44,7 +49,36 @@ Response:
 [
   {
     "id": "uuid",
-    "name": "Residencial Milano 1"
+    "name": "Residencial Milano 1",
+    "cnpj": "12345678000190",
+    "host": "milano1.condommus.com.br",
+    "active": true
   }
 ]
 ```
+
+`cnpj` é obrigatório, deve ser normalizado para somente dígitos e único. O
+`host` é obrigatório, completo, válido e único. Colisões devem retornar erro
+explícito de conflito; o frontend não deve deduzir essa regra a partir de
+status HTTP genérico.
+
+## Atualizar status
+
+`PUT /v1/tenants/status`
+
+Header obrigatório:
+
+```text
+tenantId: tenant-1
+```
+
+Request:
+
+```json
+{
+  "active": false
+}
+```
+
+A operação exige permissão global `ALL` e retorna o tenant atualizado. Tenant
+inexistente retorna `404`; usuários sem permissão global retornam `403`.

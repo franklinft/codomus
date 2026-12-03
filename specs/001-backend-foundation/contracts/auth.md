@@ -28,9 +28,15 @@ O contrato final deve incluir o contexto autorizado:
   "personId": "uuid",
   "accountId": "id",
   "tenantId": "uuid",
-  "accountStatus": "ACTIVE"
+  "accountStatus": "ACTIVE",
+  "tenantActive": true
 }
 ```
+
+`tenantActive` é obrigatório e representa o estado da tenant associada ao
+usuário. Usuários de tenants inativas podem concluir a autenticação para que o
+frontend exiba a tela de inelegibilidade, mas não podem acessar recursos
+protegidos.
 
 O perfil autenticado está disponível em:
 

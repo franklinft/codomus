@@ -119,6 +119,20 @@ Controllers:
 - convertem resultados em DTOs `Reply`;
 - propagam erros de domínio/aplicação conforme o padrão HTTP existente.
 
+### Contratos explícitos de estado e erro
+
+- O backend deve retornar estados de negócio em campos explícitos dos DTOs ou
+  códigos de erro estáveis, nunca exigir que o frontend deduza a regra a
+  partir de um status HTTP genérico.
+- Para tenant inativa, a autenticação deve retornar `tenantActive: false`.
+  O frontend decide apenas a apresentação da tela de inelegibilidade com base
+  nesse campo.
+- `401` representa falha de autenticação ou sessão; `403` representa falta de
+  autorização. Nenhum deles deve ser usado pelo frontend como sinônimo de
+  tenant inativa.
+- Toda mudança de contrato deve atualizar `specs/**/contracts` e manter os
+  testes de integração alinhados.
+
 Rotas versionadas usam `/v1`. Requisições de negócio aceitam:
 
 ```http

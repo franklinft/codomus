@@ -14,6 +14,8 @@ class TenantRepositoryImpl(
             TenantEntity(
                 id = tenant.id,
                 name = tenant.name,
+                cnpj = tenant.cnpj,
+                host = tenant.host,
                 schemaName = tenant.schemaName,
                 active = tenant.active,
                 createdAt = tenant.createdAt
@@ -29,6 +31,8 @@ class TenantRepositoryImpl(
     private fun TenantEntity.toModel() = TenantModel(
         id = id,
         name = name,
+        cnpj = cnpj,
+        host = host,
         schemaName = schemaName,
         active = active,
         createdAt = createdAt

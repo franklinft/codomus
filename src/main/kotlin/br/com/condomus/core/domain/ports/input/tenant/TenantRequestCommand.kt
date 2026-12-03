@@ -4,5 +4,9 @@ import jakarta.validation.constraints.NotBlank
 
 data class TenantRequestCommand(
     @field:NotBlank
-    val name: String
+    val name: String,
+    @field:NotBlank
+    val cnpj: String,
+    @field:NotBlank
+    val host: String
 )

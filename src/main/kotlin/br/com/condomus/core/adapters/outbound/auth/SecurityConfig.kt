@@ -63,7 +63,8 @@ class SecurityConfig(
                 "http://*.nip.io:*",
                 "https://*.nip.io:*",
                 "https://condommus.com.br",
-                "https://www.condommus.com.br"
+                "https://www.condommus.com.br",
+                "https://d3um5ox5d9vgy1.cloudfront.net"
             )
             allowedMethods = listOf(
                 "GET",
@@ -79,7 +80,8 @@ class SecurityConfig(
                 "Accept",
                 "correlationId",
                 "flowId",
-                "channelId"
+                "channelId",
+                "tenantId"
             )
             exposedHeaders = listOf("Authorization")
             allowCredentials = false

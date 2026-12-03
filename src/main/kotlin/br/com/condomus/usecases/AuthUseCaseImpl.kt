@@ -42,6 +42,7 @@ class AuthUseCaseImpl(
         val token = jwtTokenUseCase.generate(user)
         val refreshToken = jwtTokenUseCase.generateRefreshToken(user)
         persistRefreshToken(refreshToken, user.email)
+        val tenantActive = isTenantActive(user)
 
         return AuthReply(
             accessToken = token,
@@ -49,7 +50,8 @@ class AuthUseCaseImpl(
             refreshToken = refreshToken,
             personId = requireNotNull(user.personId),
             accountId = requireNotNull(user.accountId),
-            tenantId = requireNotNull(user.tenantId)
+            tenantId = requireNotNull(user.tenantId),
+            tenantActive = tenantActive
         )
     }
 
@@ -98,6 +100,7 @@ class AuthUseCaseImpl(
                 ?: throw RuntimeException(
                     "Usuário não encontrado"
                 )
+        val tenantActive = isTenantActive(user)
 
         val newRefreshToken = jwtTokenUseCase.generateRefreshToken(user)
         persistRefreshToken(newRefreshToken, user.email)
@@ -111,7 +114,8 @@ class AuthUseCaseImpl(
             expiresIn = 120L,
             personId = requireNotNull(user.personId),
             accountId = requireNotNull(user.accountId),
-            tenantId = requireNotNull(user.tenantId)
+            tenantId = requireNotNull(user.tenantId),
+            tenantActive = tenantActive
         )
     }
 
@@ -133,7 +137,6 @@ class AuthUseCaseImpl(
         return try {
             tenantRepository.findAll()
                 .asSequence()
-                .filter { it.active }
                 .mapNotNull { tenant ->
                     TenantContext.set(tenant.schemaName)
                     userRepository.findByEmail(email)
@@ -143,4 +146,9 @@ class AuthUseCaseImpl(
             TenantContext.clear()
         }
     }
+
+    private fun isTenantActive(
+        user: br.com.condomus.core.domain.entities.account.UserModel
+    ): Boolean =
+        user.tenantId?.let { tenantRepository.findById(it)?.active } ?: false
 }

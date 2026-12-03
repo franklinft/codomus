@@ -6,5 +6,6 @@ data class AuthReply(
     val refreshToken: String,
     val personId: String,
     val accountId: Long,
-    val tenantId: String
+    val tenantId: String,
+    val tenantActive: Boolean
 )

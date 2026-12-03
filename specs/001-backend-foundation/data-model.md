@@ -6,9 +6,14 @@
 |---|---|---|
 | `id` | UUID | Identificador |
 | `name` | varchar | Obrigatório |
+| `cnpj` | varchar(14) | Obrigatório em novos tenants, normalizado e único |
+| `host` | varchar(253) | Obrigatório em novos tenants, válido e único |
 | `schemaName` | varchar | Único e seguro |
 | `active` | boolean | Default `true` |
 | `createdAt` | timestamp | Gerado pelo servidor |
+
+Registros legados podem permanecer nulos durante a migração cadastral; o
+backend não permite criar novos registros sem CNPJ e host.
 
 ## User / Person
 

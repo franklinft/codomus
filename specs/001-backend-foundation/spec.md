@@ -42,6 +42,11 @@ moradores, convites de visitantes, validação de QR Code e encomendas.
 - Toda operação protegida deve validar o bearer token no backend.
 - `personId`, `accountId` e `tenantId` devem pertencer à mesma associação.
 - Somente contas ativas podem operar.
+- Usuários vinculados a tenants inativas podem concluir a autenticação para
+  receber uma mensagem de inelegibilidade, mas não podem operar recursos
+  protegidos.
+- A autenticação informa explicitamente `tenantActive`; o catálogo de tenants
+  informa explicitamente `active`.
 - Dados de um tenant não podem ser consultados por outro tenant.
 - O papel de plataforma `ADMIN` recebe somente a permissão especial `ALL`,
   que autoriza listar e criar tenants globalmente, sem escopo de tenant.

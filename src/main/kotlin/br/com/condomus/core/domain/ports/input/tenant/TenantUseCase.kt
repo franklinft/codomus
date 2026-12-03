@@ -13,4 +13,10 @@ interface TenantUseCase {
     fun findAll(
         authenticatedUser: UserModel
     ): List<TenantReply>
+
+    fun updateStatus(
+        tenantId: String,
+        command: TenantStatusCommand,
+        authenticatedUser: UserModel
+    ): TenantReply
 }

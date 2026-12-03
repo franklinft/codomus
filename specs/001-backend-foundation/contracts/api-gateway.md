@@ -91,7 +91,8 @@ validar o isolamento por tenant.
 ## CORS
 
 Somente origens conhecidas devem ser liberadas por ambiente. Não utilizar `*`
-em produção quando houver credenciais ou bearer tokens.
+em produção quando houver credenciais ou bearer tokens. O ambiente dev publicado
+usa `https://d3um5ox5d9vgy1.cloudfront.net`.
 
 Headers permitidos:
 
@@ -102,6 +103,7 @@ Accept
 correlationId
 flowId
 channelId
+tenantId
 ```
 
 ## Respostas

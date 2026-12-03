@@ -12,6 +12,12 @@ class TenantEntity(
     @Column(nullable = false, length = 150)
     val name: String = "",
 
+    @Column(length = 14, unique = true)
+    val cnpj: String? = null,
+
+    @Column(length = 253, unique = true)
+    val host: String? = null,
+
     @Column(name = "schema_name", nullable = false, unique = true, length = 63)
     val schemaName: String = "",
 

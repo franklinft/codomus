@@ -3,12 +3,14 @@ package br.com.condomus.core.adapters.inbound.rest.v1
 import br.com.condomus.core.adapters.inbound.dtos.v1.tenant.TenantReply
 import br.com.condomus.core.domain.entities.account.UserModel
 import br.com.condomus.core.domain.ports.input.tenant.TenantRequestCommand
+import br.com.condomus.core.domain.ports.input.tenant.TenantStatusCommand
 import br.com.condomus.core.domain.ports.input.tenant.TenantUseCase
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.slf4j.LoggerFactory
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
@@ -51,5 +53,22 @@ class TenantController(
             flowId
         )
         return tenantUseCase.create(request, authenticatedUser)
+    }
+
+    @PutMapping("/status")
+    fun updateStatus(
+        @Valid @RequestBody request: TenantStatusCommand,
+        @AuthenticationPrincipal authenticatedUser: UserModel,
+        @RequestHeader("tenantId", required = true) tenantId: String,
+        @RequestHeader("correlationId", required = true) correlationId: String,
+        @RequestHeader("flowId", required = true) flowId: String
+    ): TenantReply {
+        logger.info(
+            "Received request to update tenant status - tenantId: {}, correlationId: {}, flowId: {}",
+            tenantId,
+            correlationId,
+            flowId
+        )
+        return tenantUseCase.updateStatus(tenantId, request, authenticatedUser)
     }
 }
